@@ -96,21 +96,21 @@ const t = {
     stayReference: "住宿參考",
     overviewKicker: "The Journey",
     overviewTitle: "六天，從墨爾本走到雪梨港灣",
-    overviewLead: "墨爾本巷弄、大洋路、Phillip Island，接著飛往雪梨；六天從城市走到海岸，再回到港灣。",
+    overviewLead: "前半在墨爾本，自駕去大洋路和 Phillip Island；5 月 27 日飛雪梨，後兩天在港灣和市中心。",
     overviewRouteKicker: "Route Notes",
-    overviewRouteTitle: "旅程沿著城市、海岸與港灣前進",
+    overviewRouteTitle: "路線",
     overviewRouteLead: "Melbourne CBD → Great Ocean Road → Phillip Island → Darling Harbour → Circular Quay。",
     overviewHighlightsKicker: "Highlights",
-    overviewHighlightsTitle: "沿途會記得的幾個片刻",
-    overviewHighlightsLead: "巷弄咖啡、斷崖海風、日落後的企鵝，以及雪梨港邊的早晨。",
+    overviewHighlightsTitle: "重點行程",
+    overviewHighlightsLead: "墨爾本巷弄的咖啡、大洋路、Phillip Island 的企鵝、雪梨港邊的早餐。",
     overviewDaysKicker: "Daily Notes",
-    overviewDaysTitle: "六天，六種旅行節奏",
-    overviewDaysLead: "城市散步、海岸公路、野生動物、跨城飛行與港灣晨光。",
+    overviewDaysTitle: "六天概要",
+    overviewDaysLead: "兩天市區、兩天自駕、一天飛雪梨、一天港灣，最後半天在市中心。",
     overviewPracticalKicker: "On The Road",
     overviewPracticalTitle: "旅途實用資料",
     overviewPracticalLead: "航班、住宿、交通、穿搭、付款與退稅。",
     flightsKicker: "Flight Notes",
-    flightsTitle: "三段航班，一次看清",
+    flightsTitle: "三段航班",
     flightsLead: "5 月 23 日深夜從台北出發；5 月 27 日由墨爾本轉往雪梨；5 月 29 日晚間搭機返台。",
     flightPlanTitle: "機場時間",
     airportGuidesTitle: "出發與抵達安排",
@@ -237,19 +237,19 @@ const t = {
     overviewTitle: "Six days from Melbourne to Sydney Harbour",
     overviewLead: "The first half covers Melbourne, the Great Ocean Road, and Phillip Island. Fly to Sydney on May 27, then finish with two harbour and city days.",
     overviewRouteKicker: "Route Notes",
-    overviewRouteTitle: "City, coast, and harbour in one route",
+    overviewRouteTitle: "The route",
     overviewRouteLead: "Nearby places stay together, while the long-distance days keep only the stops that fit the direction of travel.",
     overviewHighlightsKicker: "Highlights",
-    overviewHighlightsTitle: "A few moments to remember",
-    overviewHighlightsLead: "Coffee in Melbourne's laneways, sea wind on the Great Ocean Road, penguins ashore, and breakfast by Sydney Harbour.",
+    overviewHighlightsTitle: "Main stops",
+    overviewHighlightsLead: "Coffee in Melbourne's laneways, the Great Ocean Road, the Phillip Island penguins, and breakfast by Sydney Harbour.",
     overviewDaysKicker: "Daily Notes",
     overviewDaysTitle: "The six-day outline",
-    overviewDaysLead: "City walks, coastal roads, wildlife, a domestic flight, and harbour mornings.",
+    overviewDaysLead: "City days, two drives, one domestic flight, and the harbour.",
     overviewPracticalKicker: "On The Road",
     overviewPracticalTitle: "Keep these details close",
     overviewPracticalLead: "Flights, hotels, transport, clothing, payment, and tax refund.",
     flightsKicker: "Flight Notes",
-    flightsTitle: "Three flights at a glance",
+    flightsTitle: "Three flights",
     flightsLead: "Depart Taipei late on May 23, fly from Melbourne to Sydney on May 27, and return from Sydney on the evening of May 29.",
     flightPlanTitle: "Airport timing",
     airportGuidesTitle: "Departure and arrival plan",
@@ -340,7 +340,7 @@ const data = {
       },
       lead: {
         "zh-Hant":
-          "先走墨爾本巷弄與河岸，再開往大洋路和 Phillip Island；後半程在雪梨港灣與城市街區收尾。",
+          "先在墨爾本市區，再自駕去大洋路和 Phillip Island，後半在雪梨港灣和市中心。",
         en: "Melbourne laneways and the Yarra, two coastal drives, then Sydney Harbour and the central city.",
       },
       destinations: {
@@ -513,14 +513,14 @@ const data = {
         title: { "zh-Hant": "大洋路的海平線與斷崖", en: "The horizon and cliffs of the Great Ocean Road" },
         meta: { "zh-Hant": "Day 2｜Great Ocean Road", en: "Day 2 | Great Ocean Road" },
         desc: {
-          "zh-Hant": "海景公路、小鎮停靠與斷崖觀景台串成一日；十二門徒岩是午後主景。",
-          en: "Coastal road, town stops, and cliff lookouts, with the Twelve Apostles as the afternoon centrepiece.",
+          "zh-Hant": "沿海岸公路開，中途停小鎮，下午到十二門徒岩。",
+          en: "The coastal road with town stops, reaching the Twelve Apostles in the afternoon.",
         },
         image: "./assets/twelve-apostles.jpg",
         alt: { "zh-Hant": "大洋路與十二門徒岩", en: "Great Ocean Road and the Twelve Apostles" },
       },
       {
-        title: { "zh-Hant": "Phillip Island 的海風與企鵝歸巢", en: "Phillip Island wind and the penguins returning ashore" },
+        title: { "zh-Hant": "Phillip Island 看企鵝歸巢", en: "The Penguin Parade on Phillip Island" },
         meta: { "zh-Hant": "Day 3｜Phillip Island", en: "Day 3 | Phillip Island" },
         desc: {
           "zh-Hant": "下午抵達 Phillip Island，先走海岸步道、吃晚餐，日落後再進場等候企鵝歸巢。",
@@ -540,7 +540,7 @@ const data = {
         alt: { "zh-Hant": "雪梨歌劇院與港灣景色", en: "Sydney Opera House and harbour view" },
       },
       {
-        title: { "zh-Hant": "達令港夜色與最後的市區半日", en: "Darling Harbour nights and the final city half-day" },
+        title: { "zh-Hant": "達令港和雪梨市中心", en: "Darling Harbour and central Sydney" },
         meta: { "zh-Hant": "Day 4 - Day 6｜Sydney", en: "Day 4 - Day 6 | Sydney" },
         desc: {
           "zh-Hant": "Day 5 港灣與海生館；Day 6 QVB、Hyde Park，傍晚回飯店取行李。",
@@ -794,10 +794,10 @@ const data = {
       },
     },
     {
-      title: { "zh-Hant": "JQ514 是整趟最關鍵的轉場", en: "JQ514 is the key transfer of the trip" },
+      title: { "zh-Hant": "JQ514 墨爾本飛雪梨", en: "JQ514 from Melbourne to Sydney" },
       desc: {
         "zh-Hant": "5/27 13:00 墨爾本飛雪梨；上午留在 CBD，11:30 前取行李並前往機場。",
-        en: "The May 27 flight from Melbourne to Sydney is the main pivot of the trip, which is why the morning should stay close and luggage-friendly.",
+        en: "May 27, 13:00 from Melbourne to Sydney. Stay in the CBD that morning and collect the bags by 11:30.",
       },
     },
     {
@@ -986,7 +986,7 @@ const data = {
           note: { "zh-Hant": "全日集中在 CBD 與 Southbank", en: "Everything stays in one central city zone today" },
         },
         highlights: {
-          value: { "zh-Hant": "晨間咖啡、老車站、圖書館圓頂、河岸夜色", en: "Coffee, the old station, the library dome, and river light" },
+          value: { "zh-Hant": "咖啡、老車站、圖書館圓頂、河岸", en: "Coffee, the old station, the library dome, and the river" },
           note: { "zh-Hant": "巷弄、老建築、室內圓頂與河岸", en: "Laneways, old architecture, a domed interior, and the river" },
         },
         energy: {
@@ -1030,8 +1030,8 @@ const data = {
         {
           period: { "zh-Hant": "下午｜書頁與室內留白", en: "Afternoon | Pages and indoor pause" },
           title: { "zh-Hant": "State Library Victoria", en: "State Library Victoria" },
-          desc: { "zh-Hant": "進入圓頂閱覽室，安排一段室內停留。", en: "Step into the domed reading room for an indoor pause." },
-          tags: [{ label: { "zh-Hant": "室內留白", en: "Indoor pause" }, tone: "note" }],
+          desc: { "zh-Hant": "進圓頂閱覽室看看，順便休息。", en: "Go into the domed reading room and take a break." },
+          tags: [{ label: { "zh-Hant": "室內休息", en: "Indoor pause" }, tone: "note" }],
         },
         {
           period: { "zh-Hant": "傍晚｜河岸收尾", en: "Evening | Finish by the river" },
@@ -1236,7 +1236,7 @@ const data = {
       date: "2026-05-26",
       status: { label: { "zh-Hant": "票券先確認", en: "Confirm tickets" }, tone: "booking" },
       city: { "zh-Hant": "Melbourne → Phillip Island", en: "Melbourne → Phillip Island" },
-      theme: { "zh-Hant": "慢城市午後，接上海風與企鵝歸巢", en: "A slower city morning that turns into sea wind and Penguin Parade" },
+      theme: { "zh-Hant": "上午墨爾本，下午 Phillip Island 看企鵝", en: "Morning in Melbourne, then Phillip Island for the Penguin Parade" },
       preview: {
         "zh-Hant": "上午留在墨爾本吃早午餐，午後自駕前往 Phillip Island；海岸步道、晚餐與企鵝歸巢排在同一路線。",
         en: "Brunch in Melbourne, then drive to Phillip Island for the coast walk, dinner, and Penguin Parade.",
@@ -1526,7 +1526,7 @@ const data = {
       date: "2026-05-28",
       status: { label: { "zh-Hant": "票券先確認", en: "Confirm tickets" }, tone: "booking" },
       city: { "zh-Hant": "Sydney Harbour / Darling Harbour", en: "Sydney Harbour / Darling Harbour" },
-      theme: { "zh-Hant": "港灣晨光、歌劇院與海生館的一天", en: "Harbour morning light, the Opera House, and the aquarium" },
+      theme: { "zh-Hant": "港邊早餐、歌劇院、海生館", en: "Harbour breakfast, the Opera House, and the aquarium" },
       preview: {
         "zh-Hant": "早餐從 Opera Quays 或 MCA Cafe 開始，沿 Circular Quay 走到歌劇院；下午回達令港逛海生館。",
         en: "Breakfast at Opera Quays or MCA Cafe, a Circular Quay and Opera House walk, then the aquarium at Darling Harbour.",
@@ -1667,7 +1667,7 @@ const data = {
       date: "2026-05-29",
       status: { label: { "zh-Hant": "回程時間固定", en: "Fixed return" }, tone: "fixed" },
       city: { "zh-Hant": "Sydney CBD / Airport", en: "Sydney CBD / Airport" },
-      theme: { "zh-Hant": "最後半天的城市節奏，晚上回程", en: "A final city half-day, then the night flight home" },
+      theme: { "zh-Hant": "最後半天在市中心，晚上回程", en: "A final city half-day, then the night flight home" },
       preview: {
         "zh-Hant": "上午走 QVB、Hyde Park 與周邊街區，午餐後完成最後採買；17:30 回飯店取行李，19:00 前往機場。",
         en: "Walk QVB, Hyde Park, and central Sydney; collect bags at 17:30 and leave for the airport at 19:00.",
@@ -1699,7 +1699,7 @@ const data = {
           note: { "zh-Hant": "白天 Sydney CBD｜傍晚 Darling Harbour｜晚上機場", en: "Sydney CBD by day, Darling Harbour at dusk, airport at night" },
         },
         highlights: {
-          value: { "zh-Hant": "最後一段城市散步、午餐、補買與回程夜晚", en: "The final city walk, lunch, shopping, and the departure night" },
+          value: { "zh-Hant": "市中心散步、午餐、補買，晚上去機場", en: "A city walk, lunch, last shopping, then the airport" },
           note: { "zh-Hant": "市中心散步、午餐、採買、回程", en: "City walk, lunch, shopping, and departure" },
         },
         energy: {

@@ -1,9 +1,9 @@
-const CACHE_NAME = "australia-guide-v20261002-r2";
+const CACHE_NAME = "australia-guide-v20261002-r3";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=20261002-r2",
-  "./script.js?v=20261002-r2",
+  "./styles.css?v=20261002-r3",
+  "./script.js?v=20261002-r3",
   "./manifest.webmanifest",
   "./assets/app-icon.svg",
   "./assets/opera-house-hero.svg",
