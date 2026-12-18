@@ -1,4 +1,5 @@
 const STORAGE_KEYS = {
+  layout: "australia-handbook-layout",
   lang: "australia-handbook-lang",
   currency: "australia-handbook-currency",
   checklist: "australia-handbook-checklist-v3",
@@ -10,7 +11,7 @@ const STORAGE_KEYS = {
 const PAGE_IDS = ["overview", "flights", "stays", "itinerary", "map", "budget", "souvenirs", "notes"];
 const MORE_PAGE_IDS = new Set(["flights", "budget", "souvenirs", "notes"]);
 
-const DAY_GLANCE_ORDER = ["start", "area", "highlights", "energy", "walk", "wear", "food", "transport", "booking"];
+const DAY_GLANCE_ORDER = ["start", "transport", "wear", "booking", "walk", "energy", "food", "area", "highlights"];
 
 const CURRENCY_META = {
   AUD: { symbol: "A$" },
@@ -22,7 +23,7 @@ const TRIP_END = "2026-05-30";
 
 const dom = {};
 let progressFrame = 0;
-let exchangeRateTimer = 0;
+let coverIndex = 0;
 let deferredInstallPrompt = null;
 
 const storage = {
@@ -50,15 +51,20 @@ function prefersReducedMotion() {
 
 const t = {
   "zh-Hant": {
-    languageSwitcher: "語言",
+    browseDays: "瀏覽每日行程",
+    coverMap: "路線地圖",
+    cards: "圖文",
+    list: "列表",
+    tripDetails: "住宿、交通與穿搭",
+    backTop: "回到頂端 ↑",
     currencySwitcher: "幣別",
     navOverview: "旅程總覽",
     navFlights: "航班",
-    navStays: "住宿移動",
+    navStays: "住宿交通",
     navItinerary: "每日指南",
     navMap: "地圖",
     navBudget: "旅費",
-    navSouvenirs: "帶回家",
+    navSouvenirs: "選物",
     navNotes: "出發前",
     mobileNavOverview: "總覽",
     mobileNavItinerary: "行程",
@@ -95,16 +101,16 @@ const t = {
     fixedSchedule: "固定時段",
     stayReference: "住宿參考",
     overviewKicker: "The Journey",
-    overviewTitle: "六天，從墨爾本走到雪梨港灣",
+    overviewTitle: "旅程摘要",
     overviewLead: "前半在墨爾本，自駕去大洋路和 Phillip Island；5 月 27 日飛雪梨，後兩天在港灣和市中心。",
     overviewRouteKicker: "Route Notes",
-    overviewRouteTitle: "路線",
+    overviewRouteTitle: "分區路線",
     overviewRouteLead: "Melbourne CBD → Great Ocean Road → Phillip Island → Darling Harbour → Circular Quay。",
     overviewHighlightsKicker: "Highlights",
-    overviewHighlightsTitle: "重點行程",
+    overviewHighlightsTitle: "沿途亮點",
     overviewHighlightsLead: "墨爾本巷弄的咖啡、大洋路、Phillip Island 的企鵝、雪梨港邊的早餐。",
     overviewDaysKicker: "Daily Notes",
-    overviewDaysTitle: "六天概要",
+    overviewDaysTitle: "每日行程",
     overviewDaysLead: "兩天市區、兩天自駕、一天飛雪梨、一天港灣，最後半天在市中心。",
     overviewPracticalKicker: "On The Road",
     overviewPracticalTitle: "旅途實用資料",
@@ -121,7 +127,7 @@ const t = {
     moveDayTitle: "5 月 27 日｜墨爾本到雪梨",
     moveOptionsTitle: "已確認的交通與備選方案",
     itineraryKicker: "Day By Day",
-    itineraryTitle: "六天每日指南",
+    itineraryTitle: "每日指南",
     itineraryLead: "每天的區域、步行量、穿搭、交通與固定時段。",
     mapKicker: "Route Map",
     mapTitle: "每日路線與地圖",
@@ -155,9 +161,9 @@ const t = {
     averageDailyNote: "以 6 天主行程估算",
     perPersonCostLabel: "每人預算",
     perPersonCostNote: "以兩人平均分攤估算",
-    bookedLabel: "已先鎖定",
-    bookedNote: "已有金額或已付款",
-    flexibleLabel: "還有彈性",
+    bookedLabel: "已預訂",
+    bookedNote: "依預訂紀錄估算",
+    flexibleLabel: "其餘預算",
     flexibleNote: "餐食、門票與部分交通",
     openLink: "查看",
     dateText: "日期",
@@ -169,7 +175,7 @@ const t = {
     cityLabel: "城市",
     terminalLabel: "航廈",
     costCardLabel: "費用",
-    driveTimeLabel: "移動感",
+    driveTimeLabel: "交通",
     checklistProgress: "完成",
     todayAtGlanceTitle: "今日概覽",
     routeFlowTitle: "今日路線",
@@ -189,7 +195,12 @@ const t = {
     nextDay: "下一天",
   },
   en: {
-    languageSwitcher: "Language",
+    browseDays: "Itinerary",
+    coverMap: "Route map",
+    cards: "Cards",
+    list: "List",
+    tripDetails: "Stays, transport and clothing",
+    backTop: "Back to top ↑",
     currencySwitcher: "Currency",
     navOverview: "Overview",
     navFlights: "Flights",
@@ -234,7 +245,7 @@ const t = {
     fixedSchedule: "Fixed timing",
     stayReference: "Stay reference",
     overviewKicker: "The Journey",
-    overviewTitle: "Six days from Melbourne to Sydney Harbour",
+    overviewTitle: "Trip summary",
     overviewLead: "The first half covers Melbourne, the Great Ocean Road, and Phillip Island. Fly to Sydney on May 27, then finish with two harbour and city days.",
     overviewRouteKicker: "Route Notes",
     overviewRouteTitle: "The route",
@@ -243,7 +254,7 @@ const t = {
     overviewHighlightsTitle: "Main stops",
     overviewHighlightsLead: "Coffee in Melbourne's laneways, the Great Ocean Road, the Phillip Island penguins, and breakfast by Sydney Harbour.",
     overviewDaysKicker: "Daily Notes",
-    overviewDaysTitle: "The six-day outline",
+    overviewDaysTitle: "Itinerary",
     overviewDaysLead: "City days, two drives, one domestic flight, and the harbour.",
     overviewPracticalKicker: "On The Road",
     overviewPracticalTitle: "Keep these details close",
@@ -288,7 +299,7 @@ const t = {
     budgetFilterAll: "All",
     budgetFilterActual: "Known amount",
     budgetFilterEstimated: "Estimated",
-    totalTripCostLabel: "Trip shape for two",
+    totalTripCostLabel: "Total for two",
     totalTripCostNote: "Flights, hotels, city transfer, meals, and tickets",
     averageDailyLabel: "Average per day",
     averageDailyNote: "Based on the six core travel days",
@@ -405,16 +416,16 @@ const data = {
       {
         label: { "zh-Hant": "住宿區域", en: "Stay areas" },
         value: { "zh-Hant": "Dorsett Melbourne + Sofitel Darling Harbour", en: "Dorsett Melbourne + Sofitel Darling Harbour" },
-        note: { "zh-Hant": "市中心與港邊各一段", en: "A city-centre base followed by a harbour stay" },
+        note: { "zh-Hant": "墨爾本市中心 3 晚、雪梨達令港 2 晚", en: "A city-centre base followed by a harbour stay" },
       },
       {
         label: { "zh-Hant": "體力節奏", en: "Energy rhythm" },
-        value: { "zh-Hant": "2 天戶外長線 + 2 天城市散步 + 1 天轉場 + 1 天收尾", en: "2 outdoor long-line days + 2 city walk days + 1 transfer day + 1 landing day" },
+        value: { "zh-Hant": "兩天長途自駕、一天搭機，另三天在市區步行", en: "Two road trips, a flight and three days on foot" },
         note: { "zh-Hant": "Day 2、3 長途自駕｜Day 4 跨城轉場", en: "Day 2 and Day 3 are long drives; Day 4 changes cities" },
       },
       {
         label: { "zh-Hant": "天氣與穿搭", en: "Weather and wear" },
-        value: { "zh-Hant": "5 月入秋，市區溫和，海邊與夜晚偏涼", en: "Autumn in May, comfortable by day and cooler on the coast or at night" },
+        value: { "zh-Hant": "5 月深秋，市區溫和，海邊與夜晚偏涼", en: "Autumn in May, comfortable by day and cooler on the coast or at night" },
         note: { "zh-Hant": "好走鞋、可收納外套、防曬、墨鏡", en: "Walking shoes, a packable layer, sunscreen, and sunglasses" },
       },
       {
@@ -440,7 +451,7 @@ const data = {
       },
       {
         title: { "zh-Hant": "最晚回飯店｜Day 3", en: "The latest finish" },
-        desc: { "zh-Hant": "上午早午餐與近距離散步；企鵝歸巢後夜間返回墨爾本。", en: "Brunch and a nearby walk in the morning; return to Melbourne after Penguin Parade." },
+        desc: { "zh-Hant": "上午在飯店附近吃早午餐、散步；企鵝歸巢後夜間返回墨爾本。", en: "Brunch and a nearby walk in the morning; return to Melbourne after Penguin Parade." },
       },
       {
         title: { "zh-Hant": "轉場日｜Day 4", en: "The day that needs space" },
@@ -630,7 +641,7 @@ const data = {
       },
       {
         title: { "zh-Hant": "天氣與穿搭", en: "Weather and what to wear" },
-        note: { "zh-Hant": "5 月入秋｜市區溫和，海岸與夜晚偏冷", en: "Autumn in May; mild cities, cooler coast and evenings" },
+        note: { "zh-Hant": "5 月深秋｜市區溫和，海岸與夜晚偏冷", en: "Autumn in May; mild cities, cooler coast and evenings" },
         bullets: [
           {
             "zh-Hant": "市區白天溫和；海邊、日落後與企鵝歸巢時段明顯轉冷。",
@@ -1010,13 +1021,13 @@ const data = {
           note: { "zh-Hant": "不離開市中心步行圈", en: "Stay within the central walking zone" },
         },
         booking: {
-          value: { "zh-Hant": "無硬性預約", en: "No hard booking pressure" },
+          value: { "zh-Hant": "無須預約", en: "No hard booking pressure" },
           note: { "zh-Hant": "State Library 圓頂閱覽室預留停留時間", en: "Allow time for the State Library's domed reading room" },
         },
       },
       routeFlow: [
         {
-          period: { "zh-Hant": "上午｜城市醒來", en: "Morning | The city wakes up" },
+          period: { "zh-Hant": "抵達後｜巷弄早午餐", en: "Morning | The city wakes up" },
           title: { "zh-Hant": "Degraves Street 早午餐", en: "Brunch on Degraves Street" },
           desc: { "zh-Hant": "抵達市區後吃早午餐；確認停車與入住時間，再開始步行。", en: "Brunch after reaching the city; confirm parking and check-in timing before the walk." },
           tags: [{ label: { "zh-Hant": "晨間咖啡", en: "Coffee" }, tone: "food" }],
@@ -1028,13 +1039,13 @@ const data = {
           tags: [{ label: { "zh-Hant": "城市地標", en: "City icons" }, tone: "city" }],
         },
         {
-          period: { "zh-Hant": "下午｜書頁與室內留白", en: "Afternoon | Pages and indoor pause" },
+          period: { "zh-Hant": "下午｜圓頂閱覽室", en: "Afternoon | Pages and indoor pause" },
           title: { "zh-Hant": "State Library Victoria", en: "State Library Victoria" },
           desc: { "zh-Hant": "進圓頂閱覽室看看，順便休息。", en: "Go into the domed reading room and take a break." },
           tags: [{ label: { "zh-Hant": "室內休息", en: "Indoor pause" }, tone: "note" }],
         },
         {
-          period: { "zh-Hant": "傍晚｜河岸收尾", en: "Evening | Finish by the river" },
+          period: { "zh-Hant": "傍晚｜南岸散步", en: "Evening | Finish by the river" },
           title: { "zh-Hant": "Yarra River 散步與晚餐", en: "Yarra River walk and dinner" },
           desc: { "zh-Hant": "沿 Yarra River 散步，在 Southbank 一帶用晚餐。", en: "Walk along the Yarra River and have dinner around Southbank." },
           tags: [{ label: { "zh-Hant": "河岸夜色", en: "Riverside evening" }, tone: "night" }],
@@ -1068,7 +1079,7 @@ const data = {
         {
           time: { "zh-Hant": "傍晚", en: "Evening" },
           label: { "zh-Hant": "河岸", en: "River" },
-          title: { "zh-Hant": "Yarra River 晚餐與收尾", en: "Dinner and a finish by the Yarra" },
+          title: { "zh-Hant": "Yarra River 河畔晚餐", en: "Dinner and a finish by the Yarra" },
           note: { "zh-Hant": "沿 Southbank 水岸散步並用晚餐。", en: "Walk the Southbank waterfront and stop for dinner." },
           eventClass: "event-highlight",
           flags: [{ label: { "zh-Hant": "夜色", en: "Evening light" }, tone: "night" }],
@@ -1095,7 +1106,7 @@ const data = {
       date: "2026-05-25",
       status: { label: { "zh-Hant": "早起長途", en: "Early long drive" }, tone: "drive" },
       city: { "zh-Hant": "Great Ocean Road", en: "Great Ocean Road" },
-      theme: { "zh-Hant": "海岸線、公路與斷崖大景", en: "Coastline, road air, and cliff-edge views" },
+      theme: { "zh-Hant": "沿大洋路到十二門徒岩", en: "Great Ocean Road to the Twelve Apostles" },
       preview: {
         "zh-Hant": "07:00 前離開墨爾本，經 Lorne、Apollo Bay 前往十二門徒岩；全天車程長，晚上直接回飯店休息。",
         en: "Leave Melbourne before 07:00, pass Lorne and Apollo Bay, then continue to the Twelve Apostles; return to the hotel at night.",
@@ -1169,14 +1180,14 @@ const data = {
           tags: [{ label: { "zh-Hant": "補給", en: "Fuel stop" }, tone: "food" }],
         },
         {
-          period: { "zh-Hant": "下午｜大景集中段", en: "Afternoon | Main cliff-edge stretch" },
+          period: { "zh-Hant": "下午｜石灰岩斷崖", en: "Afternoon | Main cliff-edge stretch" },
           title: { "zh-Hant": "Twelve Apostles、Loch Ard Gorge、London Arch", en: "Twelve Apostles, Loch Ard Gorge, and London Arch" },
           desc: { "zh-Hant": "三個觀景點距離相對集中，依現場風勢、停車與日照狀況調整停留時間。", en: "The three main viewpoints sit close together; adjust time for wind, parking, and daylight." },
           tags: [{ label: { "zh-Hant": "海岸主景", en: "Coast highlight" }, tone: "coast" }],
         },
         {
           period: { "zh-Hant": "傍晚｜回程上路", en: "Evening | Begin the return" },
-          title: { "zh-Hant": "傍晚開始返回墨爾本", en: "Let the return simply be the return" },
+          title: { "zh-Hant": "傍晚開始返回墨爾本", en: "Drive back to Melbourne" },
           desc: { "zh-Hant": "回程依路況約需數小時，途中安排一次休息與加油，不再新增景點。", en: "The return takes several hours; stop once for rest and fuel, with no additional sights." },
           tags: [{ label: { "zh-Hant": "長途回程", en: "Long return" }, tone: "transfer" }],
         },
@@ -1202,7 +1213,7 @@ const data = {
           time: { "zh-Hant": "下午", en: "Afternoon" },
           label: { "zh-Hant": "主景", en: "Highlights" },
           title: { "zh-Hant": "十二門徒岩與 Loch Ard Gorge", en: "Twelve Apostles and Loch Ard Gorge" },
-          note: { "zh-Hant": "下午主景集中，停車後多為短步道；風大時注意帽子與隨身物品。", en: "Main viewpoints are in the afternoon; expect short walks and strong wind." },
+          note: { "zh-Hant": "從停車場到各觀景台多為短程步道；風大時注意帽子與隨身物品。", en: "Main viewpoints are in the afternoon; expect short walks and strong wind." },
           eventClass: "event-highlight",
           flags: [{ label: { "zh-Hant": "海岸", en: "Coast" }, tone: "coast" }],
         },
@@ -1236,7 +1247,7 @@ const data = {
       date: "2026-05-26",
       status: { label: { "zh-Hant": "票券先確認", en: "Confirm tickets" }, tone: "booking" },
       city: { "zh-Hant": "Melbourne → Phillip Island", en: "Melbourne → Phillip Island" },
-      theme: { "zh-Hant": "上午墨爾本，下午 Phillip Island 看企鵝", en: "Morning in Melbourne, then Phillip Island for the Penguin Parade" },
+      theme: { "zh-Hant": "菲利普島的日落與企鵝歸巢", en: "Morning in Melbourne, then Phillip Island for the Penguin Parade" },
       preview: {
         "zh-Hant": "上午留在墨爾本吃早午餐，午後自駕前往 Phillip Island；海岸步道、晚餐與企鵝歸巢排在同一路線。",
         en: "Brunch in Melbourne, then drive to Phillip Island for the coast walk, dinner, and Penguin Parade.",
@@ -1260,8 +1271,8 @@ const data = {
       ],
       glance: {
         start: {
-          value: { "zh-Hant": "上午留白，14:00 左右往海邊", en: "Open morning; head to the coast around 14:00" },
-          note: { "zh-Hant": "上午留白｜14:00 左右出發", en: "Open morning; depart around 14:00" },
+          value: { "zh-Hant": "約 14:00 開車往菲利普島", en: "Open morning; head to the coast around 14:00" },
+          note: { "zh-Hant": "上午在墨爾本吃早午餐", en: "Open morning; depart around 14:00" },
         },
         area: {
           value: { "zh-Hant": "Melbourne CBD / Phillip Island / Penguin Parade", en: "Melbourne CBD / Phillip Island / Penguin Parade" },
@@ -1298,13 +1309,13 @@ const data = {
       },
       routeFlow: [
         {
-          period: { "zh-Hant": "上午｜市區留白", en: "Morning | Open city time" },
+          period: { "zh-Hant": "上午｜市區散步", en: "Morning | Open city time" },
           title: { "zh-Hant": "早午餐或近距離逛街", en: "Brunch or nearby browsing" },
           desc: { "zh-Hant": "活動範圍留在 Melbourne CBD；14:00 左右取車出發。", en: "Stay within Melbourne CBD and leave by car around 14:00." },
-          tags: [{ label: { "zh-Hant": "留白", en: "Breathing room" }, tone: "note" }],
+          tags: [{ label: { "zh-Hant": "自由活動", en: "Breathing room" }, tone: "note" }],
         },
         {
-          period: { "zh-Hant": "下午｜往海邊切換", en: "Afternoon | Shift to the coast" },
+          period: { "zh-Hant": "下午｜開往海邊", en: "Afternoon | Shift to the coast" },
           title: { "zh-Hant": "開往 Phillip Island", en: "Drive toward Phillip Island" },
           desc: { "zh-Hant": "單程約 2 小時；途中安排一次短暫補給。", en: "The drive takes about two hours, with one short supply stop." },
           tags: [{ label: { "zh-Hant": "自駕", en: "Drive" }, tone: "transfer" }],
@@ -1385,7 +1396,7 @@ const data = {
       date: "2026-05-27",
       status: { label: { "zh-Hant": "固定航班", en: "Fixed flight" }, tone: "fixed" },
       city: { "zh-Hant": "Melbourne → Sydney", en: "Melbourne → Sydney" },
-      theme: { "zh-Hant": "墨爾本收尾，午後飛往雪梨", en: "Wrap Melbourne, then fly into Sydney" },
+      theme: { "zh-Hant": "從墨爾本飛往雪梨達令港", en: "Melbourne to Sydney Harbour" },
       preview: {
         "zh-Hant": "上午在飯店附近吃早午餐，取行李、還車後搭 13:00 的 JQ514；抵達雪梨後先入住達令港。",
         en: "Brunch near the hotel, collect bags, return the car, and take JQ514 at 13:00; check in at Darling Harbour after arrival.",
@@ -1667,7 +1678,7 @@ const data = {
       date: "2026-05-29",
       status: { label: { "zh-Hant": "回程時間固定", en: "Fixed return" }, tone: "fixed" },
       city: { "zh-Hant": "Sydney CBD / Airport", en: "Sydney CBD / Airport" },
-      theme: { "zh-Hant": "最後半天在市中心，晚上回程", en: "A final city half-day, then the night flight home" },
+      theme: { "zh-Hant": "海德公園與回台夜班機", en: "A final city half-day, then the night flight home" },
       preview: {
         "zh-Hant": "上午走 QVB、Hyde Park 與周邊街區，午餐後完成最後採買；17:30 回飯店取行李，19:00 前往機場。",
         en: "Walk QVB, Hyde Park, and central Sydney; collect bags at 17:30 and leave for the airport at 19:00.",
@@ -1794,11 +1805,11 @@ const data = {
         },
         {
           "zh-Hant": "戰利品較多或體力下降時，從飯店直接叫 Uber 前往機場。",
-          en: "If shopping or lunch runs late, shorten the city route and keep the 17:30 luggage pickup.",
+          en: "With heavy bags, take an Uber from the hotel to the airport.",
         },
         {
           "zh-Hant": "護照、退稅單據與隨身電子用品在離開飯店前再確認一次。",
-          en: "Letting the trip end on a city walk and the evening light is usually far more memorable than a frantic last-minute rush.",
+          en: "Check your passport, tax receipts and electronics before leaving the hotel.",
         },
       ],
     },
@@ -1808,7 +1819,7 @@ const data = {
     { item: { "zh-Hant": "澳洲簽證 / ETA", en: "Australia ETA" }, aud: 40, note: { "zh-Hant": "官方 ETA App 服務費 A$20 / 人，兩人先抓 A$40", en: "Official ETA app service fee at A$20 per person, so A$40 for two" }, status: "estimated" },
     { item: { "zh-Hant": "墨爾本住宿 3 晚", en: "Melbourne stay, 3 nights" }, aud: 789.3, note: { "zh-Hant": "Dorsett Melbourne｜5/24 - 5/27｜NT$16,339", en: "Dorsett Melbourne | May 24 - May 27 | NT$16,339" }, booked: true, status: "actual" },
     { item: { "zh-Hant": "雪梨住宿 2 晚", en: "Sydney stay, 2 nights" }, aud: 899.6, note: { "zh-Hant": "Sofitel Darling Harbour｜5/27 - 5/29｜NT$18,621", en: "Sofitel Darling Harbour | May 27 - May 29 | NT$18,621" }, booked: true, status: "actual" },
-    { item: { "zh-Hant": "墨爾本 → 雪梨國內線", en: "Melbourne to Sydney domestic flight" }, aud: 260, note: { "zh-Hant": "JQ514 已訂，但截圖未顯示票價，先保留估算", en: "JQ514 is booked, but the fare was not captured, so it stays estimated" }, status: "estimated" },
+    { item: { "zh-Hant": "墨爾本 → 雪梨國內線", en: "Melbourne to Sydney domestic flight" }, aud: 260, note: { "zh-Hant": "JQ514 已訂，票價暫估", en: "JQ514 is booked, but the fare was not captured, so it stays estimated" }, status: "estimated" },
     { item: { "zh-Hant": "墨爾本租車", en: "Melbourne rental car" }, aud: 264.2, note: { "zh-Hant": "Toyota Corolla 或同級｜NT$5,468｜已付款", en: "Toyota Corolla or similar | NT$5,468 | paid" }, booked: true, status: "actual" },
     { item: { "zh-Hant": "機場 / 市區交通與停車", en: "Airport, city transport, and parking" }, aud: 180, note: { "zh-Hant": "含雪梨機場線、墨爾本停車或加油彈性", en: "Includes Sydney airport rail plus Melbourne parking or fuel buffer" }, status: "estimated" },
     { item: { "zh-Hant": "餐食", en: "Meals" }, aud: 700, note: { "zh-Hant": "兩人 6 天餐食預算", en: "Meal budget for two over six days" }, status: "estimated" },
@@ -2050,6 +2061,7 @@ const data = {
     ],
     points: [
       {
+        days: [1, 2, 3, 4],
         title: { "zh-Hant": "Dorsett Melbourne", en: "Dorsett Melbourne" },
         note: { "zh-Hant": "墨爾本三晚住宿", en: "Melbourne base" },
         driveTime: { "zh-Hant": "從機場開車約 35 分", en: "About 35 min from the airport" },
@@ -2057,6 +2069,7 @@ const data = {
         embed: "https://www.google.com/maps?q=Dorsett+Melbourne&output=embed",
       },
       {
+        days: [1],
         title: { "zh-Hant": "Degraves Street", en: "Degraves Street" },
         note: { "zh-Hant": "Day 1 咖啡街區", en: "Day 1 coffee lane" },
         driveTime: { "zh-Hant": "Day 1 早午餐起點", en: "Day 1 brunch start" },
@@ -2064,6 +2077,7 @@ const data = {
         embed: "https://www.google.com/maps?q=Degraves+Street+Melbourne&output=embed",
       },
       {
+        days: [2],
         title: { "zh-Hant": "十二門徒岩", en: "Twelve Apostles" },
         note: { "zh-Hant": "大洋路代表性景觀", en: "Signature Great Ocean Road view" },
         driveTime: { "zh-Hant": "從市區開車約 4 小時 15 分", en: "About 4 hr 15 min from central Melbourne" },
@@ -2071,6 +2085,7 @@ const data = {
         embed: "https://www.google.com/maps?q=Twelve+Apostles+Victoria&output=embed",
       },
       {
+        days: [2],
         title: { "zh-Hant": "Loch Ard Gorge", en: "Loch Ard Gorge" },
         note: { "zh-Hant": "接在十二門徒岩之後很順", en: "Flows naturally after the Apostles" },
         driveTime: { "zh-Hant": "距離十二門徒岩約 6 分鐘", en: "Around 6 min from the Twelve Apostles" },
@@ -2078,6 +2093,7 @@ const data = {
         embed: "https://www.google.com/maps?q=Loch+Ard+Gorge&output=embed",
       },
       {
+        days: [3],
         title: { "zh-Hant": "Penguin Parade", en: "Penguin Parade" },
         note: { "zh-Hant": "Day 3 晚間固定行程", en: "Fixed evening event on Day 3" },
         driveTime: { "zh-Hant": "從墨爾本開車約 2 小時", en: "About 2 hr from Melbourne" },
@@ -2085,6 +2101,7 @@ const data = {
         embed: "https://www.google.com/maps?q=Penguin+Parade+Phillip+Island&output=embed",
       },
       {
+        days: [3],
         title: { "zh-Hant": "Nobbies Centre", en: "Nobbies Centre" },
         note: { "zh-Hant": "企鵝歸巢前的海岸線步道", en: "A coastal boardwalk before Penguin Parade" },
         driveTime: { "zh-Hant": "距離企鵝歸巢園區約 10 分鐘", en: "About 10 min from Penguin Parade" },
@@ -2092,6 +2109,7 @@ const data = {
         embed: "https://www.google.com/maps?q=Nobbies+Centre+Phillip+Island&output=embed",
       },
       {
+        days: [4, 5, 6],
         title: { "zh-Hant": "Sofitel Sydney Darling Harbour", en: "Sofitel Sydney Darling Harbour" },
         note: { "zh-Hant": "雪梨兩晚住宿", en: "Sydney base" },
         driveTime: { "zh-Hant": "Day 5、Day 6 住宿中心", en: "Base for Days 5 and 6" },
@@ -2099,6 +2117,7 @@ const data = {
         embed: "https://www.google.com/maps?q=Sofitel+Sydney+Darling+Harbour&output=embed",
       },
       {
+        days: [5],
         title: { "zh-Hant": "Wahlburgers Opera Quays", en: "Wahlburgers Opera Quays" },
         note: { "zh-Hant": "可看歌劇院的港邊早餐", en: "Breakfast with an Opera House view" },
         driveTime: { "zh-Hant": "從達令港出發約 12 分", en: "About 12 min from Darling Harbour" },
@@ -2106,6 +2125,7 @@ const data = {
         embed: "https://www.google.com/maps?q=Wahlburgers+Opera+Quays&output=embed",
       },
       {
+        days: [5],
         title: { "zh-Hant": "MCA Cafe", en: "MCA Cafe" },
         note: { "zh-Hant": "另一個港灣早餐 / 午間選項", en: "Another harbour breakfast or lunch option" },
         driveTime: { "zh-Hant": "從達令港出發約 11 分", en: "About 11 min from Darling Harbour" },
@@ -2113,6 +2133,7 @@ const data = {
         embed: "https://www.google.com/maps?q=MCA+Cafe+Sydney&output=embed",
       },
       {
+        days: [5],
         title: { "zh-Hant": "Sydney Opera House", en: "Sydney Opera House" },
         note: { "zh-Hant": "Day 5 的港灣主景", en: "The main harbour icon on Day 5" },
         driveTime: { "zh-Hant": "從達令港出發約 13 分", en: "About 13 min from Darling Harbour" },
@@ -2120,6 +2141,7 @@ const data = {
         embed: "https://www.google.com/maps?q=Sydney+Opera+House&output=embed",
       },
       {
+        days: [5],
         title: { "zh-Hant": "SEA LIFE Sydney Aquarium", en: "SEA LIFE Sydney Aquarium" },
         note: { "zh-Hant": "Day 5 下午的室內段", en: "Day 5 indoor afternoon segment" },
         driveTime: { "zh-Hant": "從達令港出發很近", en: "Very close to Darling Harbour" },
@@ -2127,6 +2149,7 @@ const data = {
         embed: "https://www.google.com/maps?q=SEA+LIFE+Sydney+Aquarium&output=embed",
       },
       {
+        days: [6],
         title: { "zh-Hant": "QVB", en: "QVB" },
         note: { "zh-Hant": "Day 6 最後一段市中心", en: "Day 6 final city window" },
         driveTime: { "zh-Hant": "Day 6 午餐與最後採買", en: "Day 6 lunch and final shopping" },
@@ -2249,8 +2272,8 @@ function getSelectedDayIndex() {
 
 function cacheDom() {
   const ids = [
-    "pageProgress", "pageAnnouncer", "networkStatus", "heroKicker", "heroTitle", "heroSubtitle", "heroChipRow", "heroLead", "heroDestinations",
-    "heroRhythm", "heroSummary", "tripNowCard", "tripSnapshotGrid", "tripThemeChips", "paceStrip", "routeFlowGrid", "journeyHighlights",
+    "pageProgress", "pageAnnouncer", "networkStatus", "heroKicker", "heroTitle", "duration", "coverImage", "photoIndex", "photoCaption",
+    "language", "currency", "budgetOtherHeading", "tripNowCard", "tripSnapshotGrid", "paceStrip", "routeFlowGrid", "journeyHighlights",
     "dayPreviewGrid", "practicalInfoGrid", "flightDataStatus", "flightCards", "flightNotes", "airportGuides", "stayDataStatus", "stayCards",
     "stayAdvantages", "moveDayTimeline", "moveOptions", "daySelector", "dayDetail", "mapDayRoutes", "mapList", "mapFrame", "fullRouteLink",
     "exchangeRateInput", "budgetSelectedHeading", "budgetHighlights", "budgetTableBody", "budgetCards", "souvenirsGrid", "souvenirTips",
@@ -2272,12 +2295,6 @@ function checklistState() {
 
 function saveChecklist(next) {
   storage.set(STORAGE_KEYS.checklist, JSON.stringify(next));
-}
-
-function scrollToMainContent() {
-  const target = document.getElementById("mainContent");
-  if (!target) return;
-  target.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
 
 function announce(message) {
@@ -2305,6 +2322,7 @@ function applyUrlState() {
     state.selectedDay = hashDay;
     storage.set(STORAGE_KEYS.day, hashDay);
     renderItinerary();
+    dom.mapFrame.dataset.currentEmbed = data.map.dayRoutes[getSelectedDayIndex()].embed;
   }
   updateDocumentTitle();
   syncPageNavigation();
@@ -2331,24 +2349,17 @@ function renderI18n() {
     const key = node.dataset.i18n;
     if (t[state.lang][key]) node.textContent = t[state.lang][key];
   });
+  document.querySelectorAll(".views button").forEach(button => {
+    button.setAttribute("aria-label", button.textContent.trim());
+  });
   updateDocumentTitle();
 }
 
 function renderTripNow() {
   const context = getTripContext();
-  const fallbackDay = context.day || data.days[0];
-  let label = t[state.lang].tripAfterLabel;
-  let title = state.lang === "zh-Hant" ? "墨爾本、海岸公路與雪梨港灣" : "Melbourne, the coast road, and Sydney Harbour";
-  let note = t[state.lang].tripDatePassed;
-  let metrics = [
-    [state.lang === "zh-Hant" ? "日期" : "Dates", state.lang === "zh-Hant" ? "2026.05.23 - 05.30" : "May 23 - May 30, 2026"],
-    [state.lang === "zh-Hant" ? "主行程" : "Core trip", state.lang === "zh-Hant" ? "6 天 5 夜" : "6 days / 5 nights"],
-    [t[state.lang].quickMove, "Melbourne → Sydney"],
-  ];
-  let actions = `
-    <button class="trip-now-action primary" type="button" data-open-day="${fallbackDay.id}" data-target-page="itinerary">${t[state.lang].openFirstDay}</button>
-    <button class="trip-now-action" type="button" data-open-map-day="${fallbackDay.id}">${t[state.lang].openRouteMap}</button>
-  `;
+  dom.tripNowCard.hidden = context.phase === "after";
+  if (dom.tripNowCard.hidden) return;
+  let label, title, note, metrics, actions;
 
   if (context.phase === "before") {
     label = t[state.lang].tripBeforeLabel;
@@ -2424,29 +2435,36 @@ function renderTripNow() {
   `;
 }
 
+const coverStops = [
+  ["day2", "Twelve Apostles, Victoria"],
+  ["day1", "Southbank, Melbourne"],
+  ["day3", "Phillip Island, Victoria"],
+  ["day5", "Sydney Opera House, Sydney"],
+];
+
+function renderCoverPhoto() {
+  const [id, caption] = coverStops[coverIndex];
+  const day = data.days.find(item => item.id === id);
+  dom.coverImage.src = day.image;
+  dom.coverImage.alt = getText(day.imageAlt);
+  dom.photoCaption.textContent = caption;
+  dom.photoIndex.textContent = String(coverIndex + 1).padStart(2, "0");
+}
+
 function renderHero() {
   const hero = data.trip.hero;
-
   dom.heroKicker.textContent = getText(hero.kicker);
   dom.heroTitle.textContent = getText(hero.title);
-  dom.heroSubtitle.textContent = getText(hero.subtitle);
-  dom.heroLead.textContent = getText(hero.lead);
-  dom.heroDestinations.textContent = getText(hero.destinations);
-
-  dom.heroChipRow.innerHTML = hero.chips.map((chip) => `<span class="hero-chip">${getText(chip)}</span>`).join("");
-  dom.heroRhythm.innerHTML = data.trip.heroRhythm.map((item) => `<span class="rhythm-chip tone-${item.tone}">${getText(item.label)}</span>`).join("");
-  dom.heroSummary.innerHTML = data.trip.heroSummary
-    .map(
-      (item) => `
-        <article class="hero-summary-card">
-          <div class="hero-summary-label">${getText(item.label)}</div>
-          <div class="hero-summary-value">${getText(item.value)}</div>
-          <div class="hero-summary-note">${getText(item.note)}</div>
-        </article>
-      `
-    )
-    .join("");
+  dom.duration.textContent = state.lang === "zh-Hant" ? "6 天 5 夜" : "6 days, 5 nights";
+  renderCoverPhoto();
   renderTripNow();
+}
+
+function setLayout(layout) {
+  dom.dayPreviewGrid.dataset.layout = layout;
+  document.querySelectorAll("button[data-layout]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.layout === layout));
+  });
 }
 
 function renderOverview() {
@@ -2461,8 +2479,6 @@ function renderOverview() {
       `
     )
     .join("");
-
-  dom.tripThemeChips.innerHTML = data.trip.themes.map((item) => `<span class="theme-chip">${getText(item)}</span>`).join("");
 
   dom.paceStrip.innerHTML = data.trip.pace
     .map(
@@ -2509,26 +2525,25 @@ function renderOverview() {
     )
     .join("");
 
-  dom.dayPreviewGrid.innerHTML = data.days
-    .map(
-      (day) => `
-        <button class="day-preview-card" type="button" data-open-day="${day.id}" data-target-page="itinerary" aria-label="${getText(day.day)}">
-          <div class="day-preview-top">
-            <div class="day-preview-city">${getText(day.city)}</div>
-            <div class="day-preview-date">${getText(day.day)} · ${formatDateLabel(day.date, true)}</div>
-          </div>
-          ${renderTag(day.status, "status-pill")}
-          <div class="day-preview-theme">${getText(day.theme)}</div>
-          <div class="day-preview-highlights">
-            ${day.highlights.slice(0, 4).map((item) => `<span class="day-preview-highlight">${getText(item)}</span>`).join("")}
-          </div>
-          <div class="tag-row">${day.tags.map((tag) => renderTag(tag)).join("")}</div>
-          <div class="day-preview-desc">${getText(day.preview)}</div>
-          <div class="day-preview-cta">${t[state.lang].previewOpen}</div>
-        </button>
-      `
-    )
-    .join("");
+  renderItems(dom.dayPreviewGrid, data.days, (day, index) => `
+    <button class="day-preview-card" type="button" data-open-day="${day.id}" data-target-page="itinerary">
+      <span class="preview-photo">
+        <img src="${day.image}" alt="" loading="lazy" decoding="async">
+        <span class="preview-number">Day 0${index + 1}</span>
+      </span>
+      <span class="preview-body">
+        <span class="preview-byline"><time datetime="${day.date}">${formatDateLabel(day.date, true)}</time>${renderTag(day.status, "status-pill")}</span>
+        <span class="day-preview-theme">${getText(day.theme)}</span>
+        <span class="day-preview-city">${getText(day.city)}</span>
+        <span class="day-preview-desc">${getText(day.preview)}</span>
+        <span class="preview-foot">
+          <span>${day.tags.map(tag => getText(tag.label)).join(" · ")}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>
+        </span>
+      </span>
+    </button>
+  `);
+  setLayout(storage.get(STORAGE_KEYS.layout) === "list" ? "list" : "grid");
 
   dom.practicalInfoGrid.innerHTML = data.trip.practicalInfo
     .map(
@@ -2566,33 +2581,37 @@ function renderOverview() {
 }
 
 function renderFlights() {
-  const formatStop = (stop) =>
-    [`${t[state.lang].countryLabel}｜${getText(stop.country)}`, `${t[state.lang].cityLabel}｜${getText(stop.city)}`, `${t[state.lang].airportLabel}｜${getText(stop.airport)}`, `${t[state.lang].terminalLabel}｜${getText(stop.terminal)}`].join("<br />");
-
-  dom.flightDataStatus.innerHTML = `<span class="status-pill tone-fixed">${t[state.lang].fixedSchedule}</span><span>${t[state.lang].flightDataStatus}</span>`;
-
-  dom.flightCards.innerHTML = data.flights
-    .map(
-      (flight) => `
-        <article class="flight-card">
-          <img class="airline-badge" src="${flight.logo}" alt="${getText(flight.airline)}" loading="lazy" decoding="async" />
-          <div class="flight-topline">
-            <span class="day-chip">${getText(flight.label)}</span>
-            <span class="date-label">${flight.date}</span>
-          </div>
-          <div class="flight-route">${flight.route}</div>
-          <div class="flight-time">${flight.time}</div>
-          <div class="info-line"><span class="info-label">${t[state.lang].dateText}</span><span class="info-value">${flight.date}</span></div>
-          <div class="info-line"><span class="info-label">${t[state.lang].classText}</span><span class="info-value">${getText(flight.cabin)}</span></div>
-          <div class="info-line"><span class="info-label">${t[state.lang].fromLabel}</span><span class="info-value">${formatStop(flight.from)}</span></div>
-          <div class="info-line"><span class="info-label">${t[state.lang].toLabel}</span><span class="info-value">${formatStop(flight.to)}</span></div>
-        </article>
-      `
-    )
-    .join("");
+  const formatStop = (stop) => [stop.country, stop.city, stop.airport, stop.terminal].map(getText).join(" · ");
+  dom.flightDataStatus.textContent = t[state.lang].flightDataStatus;
+  renderItems(dom.flightCards, data.flights, flight => {
+    const dates = flight.date.split(" / ");
+    const airports = flight.route.split(" → ");
+    const times = flight.time.split(" → ");
+    return `
+      <article class="flight-card">
+        <div class="flight-topline">
+          <span class="day-chip">${getText(flight.label)}</span>
+          <strong>${getText(flight.cabin)}</strong>
+        </div>
+        <div class="boarding">
+          ${airports.map((code, i) => `
+            <div>
+              <span>${code}</span>
+              <strong>${times[i]}</strong>
+              <time>${dates[i] || dates[0]}</time>
+            </div>`).join('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>')}
+        </div>
+        <div class="info-line"><span class="info-label">${t[state.lang].fromLabel}</span><span>${formatStop(flight.from)}</span></div>
+        <div class="info-line"><span class="info-label">${t[state.lang].toLabel}</span><span>${formatStop(flight.to)}</span></div>
+      </article>`;
+  });
 
   renderBulletCards(dom.flightNotes, data.flightNotes);
   renderBulletCards(dom.airportGuides, data.airportGuides);
+}
+
+function secondaryCurrency() {
+  return state.currency === "TWD" ? "AUD" : "TWD";
 }
 
 function renderStays() {
@@ -2615,7 +2634,7 @@ function renderStays() {
             <div class="bullet-desc">${getText(hotel.note)}</div>
             <div class="stay-price">
               <div class="price-value">${formatCurrency(hotel.priceAud)}</div>
-              <div class="budget-original">${formatCurrency(hotel.priceAud, "AUD")}</div>
+              <div class="budget-original">${formatCurrency(hotel.priceAud, secondaryCurrency())}</div>
             </div>
             <div class="stay-footer">
               <div class="info-value">${getText(hotel.feature)}</div>
@@ -2678,6 +2697,22 @@ function renderStays() {
     .join("");
 }
 
+function renderGlance(day, keys) {
+  return `
+  <div class="glance-grid">
+    ${keys.map(
+      (key) => `
+        <article class="glance-card">
+          <div class="glance-label">${t[state.lang][`glance${key.charAt(0).toUpperCase()}${key.slice(1)}`]}</div>
+          <div class="glance-value">${getText(day.glance[key].value)}</div>
+          <div class="glance-note">${getText(day.glance[key].note)}</div>
+        </article>
+      `
+    ).join("")}
+  </div>
+  `;
+}
+
 function renderItinerary() {
   const tripContext = getTripContext();
   const currentDayId = tripContext.phase === "active" ? tripContext.day?.id : null;
@@ -2685,22 +2720,13 @@ function renderItinerary() {
   dom.daySelector.innerHTML = data.days
     .map(
       (day) => `
-        <button class="day-selector-btn ${day.id === state.selectedDay ? "active" : ""} ${day.id === currentDayId ? "is-today" : ""}" type="button" data-day-select="${day.id}" aria-label="${getText(day.day)}" aria-pressed="${day.id === state.selectedDay}">
+        <button class="day-selector-btn ${day.id === state.selectedDay ? "active" : ""} ${day.id === currentDayId ? "is-today" : ""}" type="button" data-day-select="${day.id}" aria-label="${getText(day.day)} · ${getText(day.city)}" aria-pressed="${day.id === state.selectedDay}">
           <div class="day-selector-day">${getText(day.day)}</div>
-          <div class="day-selector-city">${getText(day.city)}</div>
           <div class="day-selector-meta">${formatDateLabel(day.date, true)}</div>
-          <div class="day-selector-status">${getText(day.status.label)}</div>
         </button>
       `
     )
     .join("");
-
-  window.requestAnimationFrame(() => {
-    const activeButton = dom.daySelector.querySelector(".day-selector-btn.active");
-    if (!activeButton || dom.daySelector.scrollWidth <= dom.daySelector.clientWidth) return;
-    const left = activeButton.offsetLeft - (dom.daySelector.clientWidth - activeButton.offsetWidth) / 2;
-    dom.daySelector.scrollTo({ left: Math.max(0, left), behavior: "auto" });
-  });
 
   const day = getSelectedDay();
   const dayIndex = getSelectedDayIndex();
@@ -2721,39 +2747,18 @@ function renderItinerary() {
           <div class="day-guide-theme">${getText(day.theme)}</div>
           <p class="day-guide-intro">${getText(day.intro)}</p>
           <div class="tag-row">${day.tags.map((tag) => renderTag(tag)).join("")}</div>
+          <button class="guide-map" type="button" data-open-map-day="${day.id}">${t[state.lang].openRouteMap} →</button>
         </div>
       </div>
       <div class="day-guide-content">
-        <section class="content-panel">
+        <section class="content-panel quick-guide">
           <div class="panel-kicker">${t[state.lang].todayAtGlanceTitle}</div>
-          <div class="glance-grid">
-            ${DAY_GLANCE_ORDER.map(
-              (key) => `
-                <article class="glance-card">
-                  <div class="glance-label">${t[state.lang][`glance${key.charAt(0).toUpperCase()}${key.slice(1)}`]}</div>
-                  <div class="glance-value">${getText(day.glance[key].value)}</div>
-                  <div class="glance-note">${getText(day.glance[key].note)}</div>
-                </article>
-              `
-            ).join("")}
-          </div>
-        </section>
-        <section class="content-panel">
-          <div class="panel-kicker">${t[state.lang].routeFlowTitle}</div>
-          <div class="route-flow-list">
-            ${day.routeFlow
-              .map(
-                (item) => `
-                  <article class="route-flow-card">
-                    <div class="route-flow-period">${getText(item.period)}</div>
-                    <div class="route-flow-title">${getText(item.title)}</div>
-                    <div class="route-flow-desc">${getText(item.desc)}</div>
-                    ${item.tags ? `<div class="tag-row route-flow-tags">${item.tags.map((tag) => renderTag(tag)).join("")}</div>` : ""}
-                  </article>
-                `
-              )
-              .join("")}
-          </div>
+          ${renderGlance(day, DAY_GLANCE_ORDER.slice(0, 4))}
+          <details class="fold">
+            <summary>${state.lang === "zh-Hant" ? "步行、餐食與沿途亮點" : "Walking, meals and highlights"}</summary>
+            <p>${day.highlights.map(getText).join(" · ")}</p>
+            ${renderGlance(day, DAY_GLANCE_ORDER.slice(4))}
+          </details>
         </section>
         <section class="content-panel">
           <div class="panel-kicker">${t[state.lang].timelineTitle}</div>
@@ -2775,6 +2780,23 @@ function renderItinerary() {
               .join("")}
           </div>
         </section>
+        <details class="fold">
+          <summary>${t[state.lang].routeFlowTitle}</summary>
+          <div class="route-flow-list">
+            ${day.routeFlow
+              .map(
+                (item) => `
+                  <article class="route-flow-card">
+                    <div class="route-flow-period">${getText(item.period)}</div>
+                    <div class="route-flow-title">${getText(item.title)}</div>
+                    <div class="route-flow-desc">${getText(item.desc)}</div>
+                    ${item.tags ? `<div class="tag-row route-flow-tags">${item.tags.map((tag) => renderTag(tag)).join("")}</div>` : ""}
+                  </article>
+                `
+              )
+              .join("")}
+          </div>
+        </details>
         <section class="content-panel">
           <div class="panel-kicker">${t[state.lang].reminderTitle}</div>
           <div class="reminder-grid">
@@ -2807,6 +2829,7 @@ function renderBudget() {
 
   dom.exchangeRateInput.value = state.exchangeRate.toFixed(1);
   dom.budgetSelectedHeading.textContent = state.currency;
+  dom.budgetOtherHeading.textContent = secondaryCurrency();
 
   dom.budgetFilterButtons.forEach((button) => {
     const active = button.dataset.budgetFilter === state.budgetFilter;
@@ -2828,10 +2851,10 @@ function renderBudget() {
 
   dom.budgetHighlights.innerHTML = `
     <article class="budget-overview-card budget-highlight-card budget-highlight-primary">
-      <div class="summary-label">${primary.label}</div>
+      <div class="summary-label">${state.budgetFilter === "all" ? primary.label : (state.lang === "zh-Hant" ? "小計" : "Subtotal")}</div>
       <div class="budget-main">${formatCurrency(primary.aud)}</div>
-      <div class="budget-original">${formatCurrency(primary.aud, "AUD")}</div>
-      <div class="budget-overview-note">${primary.note}</div>
+      <div class="budget-original">${formatCurrency(primary.aud, secondaryCurrency())}</div>
+      <div class="budget-overview-note">${state.budgetFilter === "all" ? primary.note : dom.budgetFilterButtons.find(button => button.dataset.budgetFilter === state.budgetFilter).textContent}</div>
     </article>
     <div class="budget-overview-stats">
       ${secondary
@@ -2840,7 +2863,7 @@ function renderBudget() {
             <article class="budget-highlight-card">
               <div class="summary-label">${item.label}</div>
               <div class="budget-main">${formatCurrency(item.aud)}</div>
-              <div class="budget-original">${formatCurrency(item.aud, "AUD")}</div>
+              <div class="budget-original">${formatCurrency(item.aud, secondaryCurrency())}</div>
               <div class="budget-stat-note">${item.note}</div>
             </article>
           `
@@ -2854,8 +2877,8 @@ function renderBudget() {
       (item) => `
         <tr>
           <td>${getText(item.item)} <span class="route-chip">${getStatusLabel(item)}</span></td>
-          <td>${formatCurrency(item.aud, "TWD")}</td>
-          <td>${formatCurrency(item.aud, "AUD")}</td>
+          <td>${formatCurrency(item.aud)}</td>
+          <td>${formatCurrency(item.aud, secondaryCurrency())}</td>
           <td>${getText(item.note)}</td>
         </tr>
       `
@@ -2875,17 +2898,7 @@ function renderBudget() {
           </div>
           <div class="budget-card-total">
             <div class="budget-main">${formatCurrency(item.aud)}</div>
-            <div class="budget-original">${formatCurrency(item.aud, "AUD")}</div>
-          </div>
-          <div class="budget-card-breakdown">
-            <div class="budget-card-line">
-              <span class="price-label">${state.currency}</span>
-              <span class="info-value">${formatCurrency(item.aud, state.currency)}</span>
-            </div>
-            <div class="budget-card-line">
-              <span class="price-label">AUD</span>
-              <span class="info-value">${formatCurrency(item.aud, "AUD")}</span>
-            </div>
+            <div class="budget-original">${formatCurrency(item.aud, secondaryCurrency())}</div>
           </div>
         </article>
       `
@@ -2988,25 +3001,44 @@ function renderLinks() {
     .join("");
 }
 
-function setMapEmbed(embed) {
+function setMapEmbed(embed, refresh = false) {
   if (!embed || !dom.mapFrame) return;
 
-  dom.mapFrame.src = embed;
+  if (state.page === "map" && dom.mapFrame.getAttribute("src") !== embed) {
+    dom.mapFrame.src = embed;
+  }
   dom.mapFrame.dataset.currentEmbed = embed;
+  const routeIndex = data.map.dayRoutes.findIndex(route => route.embed === embed);
+  if (routeIndex >= 0) dom.mapList.dataset.day = routeIndex + 1;
+  // Keep today's stops first in both reading and keyboard order.
+  if (routeIndex >= 0 || refresh) {
+    const day = Number(dom.mapList.dataset.day);
+    const pins = [...dom.mapList.children];
+    const rank = pin => {
+      const index = Number(pin.dataset.pin);
+      const days = data.map.points[index].days;
+      return (days.includes(day) ? days.length : 10) * pins.length + index;
+    };
+    dom.mapList.append(...pins.sort((a, b) => rank(a) - rank(b)));
+  }
 
   document.querySelectorAll(".map-day-button").forEach((button) => {
-    button.classList.toggle("active", button.dataset.mapEmbed === embed);
+    const active = button.dataset.mapEmbed === embed;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
   });
 
   document.querySelectorAll(".map-card").forEach((card) => {
     const button = card.querySelector("[data-map-embed]");
-    card.classList.toggle("active", button?.dataset.mapEmbed === embed);
+    const active = button.dataset.mapEmbed === embed;
+    card.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
   });
 }
 
 function renderMap() {
-  const fallbackEmbed = data.map.dayRoutes[0].embed;
-  const currentEmbed = dom.mapFrame?.dataset.currentEmbed || fallbackEmbed;
+  const fallbackEmbed = data.map.dayRoutes[getSelectedDayIndex()].embed;
+  const currentEmbed = dom.mapFrame.dataset.currentEmbed || fallbackEmbed;
 
   dom.fullRouteLink.href = data.map.fullRoute.href;
 
@@ -3023,8 +3055,8 @@ function renderMap() {
 
   dom.mapList.innerHTML = data.map.points
     .map(
-      (point) => `
-        <article class="map-card ${point.embed === currentEmbed ? "active" : ""}">
+      (point, index) => `
+        <article data-pin="${index}" class="map-card ${point.embed === currentEmbed ? "active" : ""}">
           <button class="map-card-button" type="button" data-map-embed="${point.embed}" aria-label="${getText(point.title)}">
             <div class="bullet-title">${getText(point.title)}</div>
             <div class="bullet-desc">${getText(point.note)}</div>
@@ -3036,7 +3068,7 @@ function renderMap() {
     )
     .join("");
 
-  setMapEmbed(currentEmbed);
+  setMapEmbed(currentEmbed, true);
 }
 
 function renderAll() {
@@ -3054,21 +3086,13 @@ function renderAll() {
 }
 
 function syncControls() {
-  document.querySelectorAll("[data-lang]").forEach((button) => {
-    const active = button.dataset.lang === state.lang;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-
-  document.querySelectorAll("[data-currency]").forEach((button) => {
-    const active = button.dataset.currency === state.currency;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
+  dom.language.value = state.lang;
+  dom.currency.value = state.currency;
 }
 
 function syncPageNavigation() {
   document.body.dataset.activePage = state.page;
+  if (state.page === "map") setMapEmbed(dom.mapFrame.dataset.currentEmbed);
 
   document.querySelectorAll("[data-page-link]").forEach((button) => {
     const active = button.dataset.pageLink === state.page;
@@ -3109,7 +3133,6 @@ function updateCurrency(nextCurrency) {
   storage.set(STORAGE_KEYS.currency, state.currency);
   syncControls();
   renderStays();
-  renderItinerary();
   renderBudget();
   announce(`${state.currency} ${state.lang === "zh-Hant" ? "已更新" : "updated"}`);
 }
@@ -3131,7 +3154,6 @@ function updateExchangeRate(value) {
   state.exchangeRate = Math.round(nextRate * 10) / 10;
   storage.set(STORAGE_KEYS.exchangeRate, String(state.exchangeRate));
   renderStays();
-  renderItinerary();
   renderBudget();
   announce(state.lang === "zh-Hant" ? `估算匯率已更新為 ${state.exchangeRate}` : `Planning rate updated to ${state.exchangeRate}`);
 }
@@ -3142,6 +3164,7 @@ function updateChecklistItem(id, checked) {
   next[id] = checked;
   saveChecklist(next);
   renderChecklist();
+  dom.checklistGroups.querySelector(`[data-check="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
 }
 
 function setPage(page, { scroll = true } = {}) {
@@ -3153,12 +3176,10 @@ function setPage(page, { scroll = true } = {}) {
   updateDocumentTitle();
   syncPageNavigation();
   if (scroll) {
-    if (page === "overview") {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    } else {
-      scrollToMainContent();
-    }
+    document.getElementById("mainContent").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
+  queueProgressUpdate();
   announce(t[state.lang][`nav${page.charAt(0).toUpperCase()}${page.slice(1)}`] || page);
 }
 
@@ -3167,6 +3188,7 @@ function setDay(dayId, { switchPage = false, scroll = true } = {}) {
   state.selectedDay = dayId;
   storage.set(STORAGE_KEYS.day, dayId);
   renderItinerary();
+  dom.mapFrame.dataset.currentEmbed = data.map.dayRoutes[getSelectedDayIndex()].embed;
   const selectedDay = getSelectedDay();
   announce(`${getText(selectedDay.day)} · ${getText(selectedDay.city)}`);
 
@@ -3178,7 +3200,8 @@ function setDay(dayId, { switchPage = false, scroll = true } = {}) {
 
   if (!switchPage && scroll) {
     window.requestAnimationFrame(() => {
-      dom.dayDetail?.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      dom.daySelector.querySelector(".active")?.focus({ preventScroll: true });
+      dom.daySelector.scrollIntoView({ block: "start", behavior: "instant" });
     });
   }
 }
@@ -3187,7 +3210,7 @@ function openDayMap(dayId) {
   const dayIndex = data.days.findIndex((day) => day.id === dayId);
   const route = data.map.dayRoutes[dayIndex];
   if (!route) return;
-  setMapEmbed(route.embed);
+  dom.mapFrame.dataset.currentEmbed = route.embed;
   setPage("map");
 }
 
@@ -3239,6 +3262,17 @@ function registerServiceWorker() {
 }
 
 function bindUIEvents() {
+  dom.language.addEventListener("change", () => updateLanguage(dom.language.value));
+  dom.currency.addEventListener("change", () => updateCurrency(dom.currency.value));
+  document.getElementById("browseDays").addEventListener("click", () => {
+    const daily = document.getElementById("daily");
+    daily.focus({ preventScroll: true });
+    daily.scrollIntoView({ behavior: prefersReducedMotion() ? "instant" : "smooth" });
+  });
+  document.getElementById("backTop").addEventListener("click", () => {
+    document.querySelector(".brand").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" });
+  });
   document.addEventListener("click", (event) => {
     const moreButton = event.target.closest("[data-more-menu]");
     if (moreButton) {
@@ -3258,20 +3292,22 @@ function bindUIEvents() {
       return;
     }
 
-    const langButton = event.target.closest("[data-lang]");
-    if (langButton) {
-      updateLanguage(langButton.dataset.lang);
+    const photo = event.target.closest("[data-photo]");
+    if (photo) {
+      coverIndex = (coverIndex + Number(photo.dataset.photo) + coverStops.length) % coverStops.length;
+      renderCoverPhoto();
       return;
     }
-
-    const currencyButton = event.target.closest("[data-currency]");
-    if (currencyButton) {
-      updateCurrency(currencyButton.dataset.currency);
+    const view = event.target.closest("button[data-layout]");
+    if (view) {
+      setLayout(view.dataset.layout);
+      storage.set(STORAGE_KEYS.layout, view.dataset.layout);
       return;
     }
 
     const pageButton = event.target.closest("[data-page-link]");
     if (pageButton) {
+      event.preventDefault();
       setPage(pageButton.dataset.pageLink);
       return;
     }
@@ -3303,6 +3339,9 @@ function bindUIEvents() {
     const mapButton = event.target.closest("[data-map-embed]");
     if (mapButton) {
       setMapEmbed(mapButton.dataset.mapEmbed);
+      if (window.matchMedia("(max-width: 1000px)").matches) {
+        dom.mapFrame.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "instant" : "smooth" });
+      }
     }
   });
 
@@ -3311,12 +3350,6 @@ function bindUIEvents() {
     if (checkInput) updateChecklistItem(checkInput.dataset.check, checkInput.checked);
 
     if (event.target === dom.exchangeRateInput) updateExchangeRate(event.target.value);
-  });
-
-  document.addEventListener("input", (event) => {
-    if (event.target !== dom.exchangeRateInput) return;
-    window.clearTimeout(exchangeRateTimer);
-    exchangeRateTimer = window.setTimeout(() => updateExchangeRate(event.target.value), 320);
   });
 
   dom.moreMenu?.addEventListener("click", (event) => {
@@ -3363,11 +3396,6 @@ function initApp() {
   document.body.dataset.appReady = "true";
   window.__travelGuideReady = true;
 
-  if (window.location.hash && state.page !== "overview") {
-    window.requestAnimationFrame(() => {
-      document.getElementById("mainContent")?.scrollIntoView({ block: "start", behavior: "auto" });
-    });
-  }
 }
 
 if (document.readyState === "loading") {
